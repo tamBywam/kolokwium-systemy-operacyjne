@@ -1,0 +1,43 @@
+#!/bin/bash
+
+########### 1
+
+if [ $# -ne 1 ]; then
+    echo "błąd"
+    exit 1
+fi
+
+CZAS="$1"
+
+######## 2
+
+sleep "$CZAS" &
+
+PID=$!
+
+########## 4
+
+cleanup() {
+    echo "wykryto przerwanie procesu $PID"
+    
+    kill "$PID" 2>/dev/null    
+    exit 2
+}
+
+########## 3
+
+trap cleanup SIGINT
+
+######### 5
+
+wait "$PID"
+
+STATUS=$?
+
+if [ $STATUS -eq 0 ]; then    
+    echo "Zadanie zakończyło się pomyślnie."
+    exit 0    
+else    
+    echo "Zadanie zakończyło się błędem (kod $STATUS)."
+    exit $STATUS
+fi
